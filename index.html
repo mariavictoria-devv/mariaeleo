@@ -120,6 +120,10 @@ textarea{resize:vertical;min-height:40px;line-height:1.4}
 .filterbox label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);min-width:150px}
 .filterbox select{background:var(--field);border-radius:12px;padding:10px 32px 10px 14px;color:var(--text);font-size:14px;background-image:linear-gradient(45deg,transparent 50%,#6b645c 50%),linear-gradient(135deg,#6b645c 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .count{color:var(--muted);font-size:13px;margin:16px 4px 0}
+.bulk{position:sticky;top:10px;z-index:5;background:var(--text);color:var(--bg,#fff);border-radius:18px;padding:10px 14px;margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.bulk b{font-weight:600}.bulk select{font:inherit;padding:6px 10px;border-radius:10px;border:0}
+.bulk .btn{background:var(--bg,#fff);color:var(--text)}.bulk .btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.selc{width:17px;height:17px;accent-color:var(--text);cursor:pointer;vertical-align:middle;margin:0 6px 0 0}
 
 /* convidados */
 .gt td{padding:12px 10px}
@@ -693,6 +697,7 @@ const GRUPOS=['noivos','família da noiva','família do noivo','amigos da noiva'
 const COLS_CONV=[{k:'nome',l:'nome',ph:'nome',w:'25%'},{k:'lado',l:'lado',t:'sel',o:['dos dois','da noiva','do noivo'],w:'95px'},{k:'grupo',l:'grupo',t:'sel',o:GRUPOS},{k:'prioridade',l:'prioridade',t:'sel',o:['—','A','B','C']},{k:'tipo',l:'idade',t:'sel',o:['adulto','criança']},{k:'contato',l:'contato',ph:'telefone',w:'130px'},{k:'convite',l:'convite',t:'chk'},{k:'presenca',l:'presença',t:'sel',o:['pendente','confirmado','não vai'],w:'115px'},{k:'restricao',l:'restrição',ph:'—'},{k:'mesa',l:'mesa',ph:'—',w:'150px'}];
 const BLANKF=()=>({q:'',grupo:'todos',lado:'todos',presenca:'todas',prio:'todas',ord:'manual'});
 let F=BLANKF();
+const SELC=new Set();
 const ORD={manual:'minha ordem',az:'nome (a–z)',za:'nome (z–a)',grupo:'grupo',presenca:'presença',prioridade:'prioridade',mesa:'mesa'};
 const BADGE={confirmado:'ok',pendente:'wait','não vai':'no'};
 const CYC={presenca:['pendente','confirmado','não vai'],prioridade:['—','A','B','C'],grupo:GRUPOS,lado:['da noiva','do noivo','dos dois'],tipo:['adulto','criança']};
@@ -710,9 +715,10 @@ P.convidados={nav:'convidados',
  stats(){const C=S.convidados;return stat(C.length+' / '+S.config.metaConvidados,'na lista')+stat(C.filter(c=>c.presenca==='confirmado').length,'confirmados')+stat(C.filter(c=>c.presenca==='pendente').length,'pendentes')+stat(C.filter(c=>c.tipo==='criança').length,'crianças')+stat(C.filter(c=>!mesaNome(c)).length,'sem mesa')+stat(C.filter(c=>c.prioridade==='A').length+' · '+C.filter(c=>c.prioridade==='B').length+' · '+C.filter(c=>c.prioridade==='C').length,'prioridade A · B · C')},
  head(){return pageHead('quem a gente ama','Convidados',this.stats())},
  body(){
+  for(const i of[...SELC])if(!S.convidados.some(c=>c.id===i))SELC.delete(i);
   const rows=convVisiveis(),man=F.ord==='manual';
   const row=r=>`<tr data-row="${r.id}" ${man?'draggable="true"':''}>
-   <td class="hd">${man?`<span class="grip" title="arraste pra mudar a ordem">⠿</span><button class="mv" data-mv="-1" data-id="${r.id}" title="subir">▲</button><button class="mv" data-mv="1" data-id="${r.id}" title="descer">▼</button>`:''}</td>
+   <td class="hd"><input type="checkbox" class="selc" data-selc="${r.id}" ${SELC.has(r.id)?'checked':''} title="selecionar">${man?`<span class="grip" title="arraste pra mudar a ordem">⠿</span><button class="mv" data-mv="-1" data-id="${r.id}" title="subir">▲</button><button class="mv" data-mv="1" data-id="${r.id}" title="descer">▼</button>`:''}</td>
    <td class="nm"><b>${esc(r.nome)||'<span style="color:var(--muted)">sem nome</span>'}</b><small>${[r.contato,r.restricao,r.notas].filter(Boolean).map(esc).join(' · ')}</small></td>
    <td><button class="bd grp" data-cyc="grupo" data-id="${r.id}" title="clique pra mudar">${esc(r.grupo)}</button></td>
    <td><button class="bd ${LADO[r.lado]||'dois'}" data-cyc="lado" data-id="${r.id}" title="clique pra mudar">${esc(r.lado)}</button></td>
@@ -732,7 +738,8 @@ P.convidados={nav:'convidados',
    <button class="btn ghost" id="fclear">limpar filtros</button>
   </div>
   <p class="count">${rows.length} de ${S.convidados.length} convidados${man?' · arraste ⠿ ou use ▲▼ pra mudar a ordem':' · pra arrumar na mão, volte o ordenar pra "minha ordem"'} · clique em qualquer etiqueta pra trocar</p>
-  ${rows.length?`<div class="tw"><table class="gt"><tr><th></th><th>convidado</th><th>grupo</th><th>lado</th><th>presença</th><th>prioridade</th><th>idade</th><th>mesa</th><th>convite</th><th></th></tr>${rows.map(row).join('')}</table></div>`:`<div class="tw"><p class="empty" style="padding:26px">${S.convidados.length?'ninguém com esse filtro.':'a lista ainda está vazia.'}</p></div>`}`;
+  ${SELC.size?`<div class="bulk"><b>${SELC.size} selecionado${SELC.size>1?'s':''}</b><span>mover para o grupo</span><select id="bulkg">${opt(GRUPOS,'')}</select><button class="btn sm" id="bulkok">mover</button><button class="btn sm ghost" id="bulkx">limpar seleção</button></div>`:''}
+  ${rows.length?`<div class="tw"><table class="gt"><tr><th><input type="checkbox" class="selc" id="selall" title="selecionar todos da lista" ${rows.every(r=>SELC.has(r.id))?'checked':''}></th><th>convidado</th><th>grupo</th><th>lado</th><th>presença</th><th>prioridade</th><th>idade</th><th>mesa</th><th>convite</th><th></th></tr>${rows.map(row).join('')}</table></div>`:`<div class="tw"><p class="empty" style="padding:26px">${S.convidados.length?'ninguém com esse filtro.':'a lista ainda está vazia.'}</p></div>`}`;
  }
 };
 function moveConv(id,toId,after){
@@ -1195,6 +1202,21 @@ async function importarConvidados(f){
 }
 document.addEventListener('click',e=>{if(e.target.closest('#impconv'))document.getElementById('impfile')?.click()});
 document.addEventListener('change',e=>{if(e.target.id==='impfile'){importarConvidados(e.target.files[0]);e.target.value=''}});
+
+/* ---------- convidados: selecionar vários e mover de grupo ---------- */
+const LADO_DO_GRUPO={'família da noiva':'da noiva','amigos da noiva':'da noiva','família do noivo':'do noivo','amigos do noivo':'do noivo','amigos em comum':'dos dois','noivos':'dos dois'};
+const reSel=()=>{const keep=window.scrollY;render();window.scrollTo(0,keep)};
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset&&el.dataset.selc){el.checked?SELC.add(el.dataset.selc):SELC.delete(el.dataset.selc);reSel();return}
+ if(el.id==='selall'){const ids=convVisiveis().map(c=>c.id);ids.forEach(i=>el.checked?SELC.add(i):SELC.delete(i));reSel()}
+});
+document.addEventListener('click',e=>{
+ if(e.target.id==='bulkx'){SELC.clear();reSel();return}
+ if(e.target.id==='bulkok'){const g=document.getElementById('bulkg').value;let n=0;
+  S.convidados.forEach(c=>{if(SELC.has(c.id)){c.grupo=g;if(LADO_DO_GRUPO[g])c.lado=LADO_DO_GRUPO[g];n++}});
+  SELC.clear();save();reSel();toast(n+' convidado'+(n>1?'s':'')+' movido'+(n>1?'s':'')+' para '+g)}
+});
 </script>
 </body>
 </html>

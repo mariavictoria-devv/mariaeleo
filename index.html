@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nosso casamento</title>
+<title>Planner de Casamento | Maria e Léo</title>
 <meta name="robots" content="noindex">
 <script>if(/[?&]l=/.test(location.search))location.replace("lista/"+location.search+location.hash)</script>
 <link rel="stylesheet" href="assets/presentes.css">
@@ -941,7 +941,7 @@ const ICO={
 const MENU=[['',['inicio']],['planejamento',['convidados','mesas','madrinhas','presentes']],['a festa',['fornecedores','cronograma','dia','ideias']],['dinheiro',['orcamento']]];
 function iniciais(){const a=(S.config.noiva||'').trim(),b=(S.config.noivo||'').trim();return((a[0]||'')+(b[0]||'')).toUpperCase()||'♡'}
 function renderSide(){
- const casal=S.config.noiva||S.config.noivo?esc(S.config.noiva)+' &amp; '+esc(S.config.noivo):'nosso casamento';
+ const casal=S.config.noiva||S.config.noivo?esc(S.config.noiva)+' &amp; '+esc(S.config.noivo):'Planner de Casamento | Maria e Léo';
  document.getElementById('side').innerHTML=`<div class="marca"><span class="av">${esc(iniciais())}</span><span><b>${casal}</b><small>${esc(countdown())}</small></span></div>`
   +MENU.map(([g,ks])=>(g?`<div class="grp">${g}</div>`:'')+ks.map(k=>`<a href="#${k}" class="${k===cur?'on':''}">${ICO[k]}<span>${P[k].nav}</span></a>`).join('')).join('')
   +`<div class="grp">sistema</div><a href="#ajustes" class="${cur==='ajustes'?'on':''}">${ICO.ajustes}<span>ajustes e aparência</span></a><button class="it" data-acao="backup">${ICO.backup}<span>copiar backup</span></button><button class="it" data-acao="sair">${ICO.sair}<span>sair</span></button>`;
@@ -958,8 +958,8 @@ function render(){
  renderSide();
  document.getElementById('head').innerHTML=P[cur].head();
  document.getElementById('main').innerHTML=P[cur].body();
- const casal=S.config.noiva||S.config.noivo?low(S.config.noiva)+' & '+low(S.config.noivo):'nosso casamento';
- document.title=(cur==='inicio'?'':P[cur].nav+' · ')+casal;
+ const casal=S.config.noiva||S.config.noivo?low(S.config.noiva)+' & '+low(S.config.noivo):'Planner de Casamento | Maria e Léo';
+ document.title=(cur==='inicio'?'':P[cur].nav+' · ')+'Planner de Casamento | Maria e Léo';
  if(P[cur].montar)P[cur].montar();
  renderFoot();
  document.getElementById('dockTxt').textContent=casal+' · '+countdown();
@@ -1117,7 +1117,7 @@ function telaEntrar(modo='entrar',aviso=''){
   ${criar?'':'<button type="button" class="lk" id="esqueci">esqueci minha senha</button>'}
   <p class="troca">${criar?'já tem conta? <button type="button" id="troca">entrar</button>':'primeira vez? <button type="button" id="troca">criar conta</button>'}</p>
  </form></div>`;
- document.title='nosso casamento';
+ document.title='Planner de Casamento | Maria e Léo';
  const f=document.getElementById('fl'),err=document.getElementById('err');
  const volta=new URL('painel/',location.href.split('#')[0]).href;
  document.getElementById('troca').onclick=()=>telaEntrar(criar?'entrar':'criar');

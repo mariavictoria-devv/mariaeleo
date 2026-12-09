@@ -70,7 +70,7 @@ td:first-child{font-weight:600;color:${c.ink}}
 <div class="capa">${casal ? `<div class="casal">${esc(casal)}</div>` : ''}<h1>${esc(titulo)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}
  ${resumo.length ? `<div class="stats">${resumo.map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}</div>
 ${corpo}
-<div class="rodape"><span><i></i>${esc(casal || 'nosso casamento')}</span><span>gerado em ${hoje}</span></div>
+<div class="rodape"><span><i></i>${esc(casal || 'Planner de Casamento | Maria e Léo')}</span><span>gerado em ${hoje}</span></div>
 </body></html>`;
 
   const fr = document.createElement('iframe');

@@ -702,6 +702,19 @@ const COLS_CONV=[{k:'nome',l:'nome',ph:'nome',w:'25%'},{k:'lado',l:'lado',t:'sel
 const BLANKF=()=>({q:'',grupo:'todos',lado:'todos',presenca:'todas',prio:'todas',ord:'manual'});
 let F=BLANKF();
 const SELC=new Set();
+// leva as pessoas pra junto da família: se a família já existe, entram logo depois do último membro;
+// se é nova, todo mundo fica junto no lugar de quem estava mais acima
+function juntarFamilia(ids,nome){
+ const ja=S.convidados.filter(c=>(c.familia||'').trim()===nome&&!ids.has(c.id));
+ const novos=S.convidados.filter(c=>ids.has(c.id));novos.forEach(c=>c.familia=nome);
+ const resto=S.convidados.filter(c=>!ids.has(c.id));
+ let at;
+ if(ja.length){const grupo=resto.filter(c=>ja.includes(c));const fora=resto.filter(c=>!ja.includes(c));at=resto.indexOf(ja[0]);
+  const antes=fora.filter(c=>resto.indexOf(c)<at),depois=fora.filter(c=>resto.indexOf(c)>at);
+  S.convidados=[...antes,...grupo,...novos,...depois]}
+ else{at=S.convidados.findIndex(c=>ids.has(c.id));resto.splice(Math.min(at,resto.length),0,...novos);S.convidados=resto}
+ return ja.length+novos.length;
+}
 const familias=()=>[...new Set(S.convidados.map(c=>(c.familia||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
 const ORD={manual:'minha ordem',az:'nome (a–z)',za:'nome (z–a)',grupo:'grupo',presenca:'presença',prioridade:'prioridade',mesa:'mesa',familia:'família'};
 const BADGE={confirmado:'ok',pendente:'wait','não vai':'no'};
@@ -778,7 +791,9 @@ function openEdit(id){
  document.getElementById('mcancel').onclick=close;
  document.getElementById('mdlbg').onclick=e=>{if(e.target.id==='mdlbg')close()};
  f.onsubmit=e=>{e.preventDefault();const d={};['nome','grupo','lado','presenca','prioridade','tipo','mesaId','familia','contato','restricao','notas'].forEach(k=>d[k]=f[k].value.trim());d.convite=f.convite.checked;
-  if(id)Object.assign(r,d);else S.convidados.unshift({id:uid(),...d});
+  const antes=(r.familia||'').trim();let nid=id;
+  if(id)Object.assign(r,d);else{nid=uid();S.convidados.unshift({id:nid,...d})}
+  if(d.familia&&d.familia!==antes)juntarFamilia(new Set([nid]),d.familia);
   save();close();const keep=window.scrollY;render();window.scrollTo(0,id?keep:0);toast(id?'convidado atualizado':'convidado adicionado')};
 }
 
@@ -1222,10 +1237,8 @@ document.addEventListener('click',e=>{
  const sf=e.target.closest('[data-selfam]');if(sf){S.convidados.forEach(c=>{if((c.familia||'').trim()===sf.dataset.selfam)SELC.add(c.id)});reSel();return}
  if(e.target.id==='bulkfam'){const nome=document.getElementById('bulkf').value.trim();if(!nome){toast('escreva o nome da família');document.getElementById('bulkf').focus();return}
   // junta: marca a família e deixa todo mundo junto na lista, no lugar do primeiro
-  const sel=S.convidados.filter(c=>SELC.has(c.id)||(c.familia||'').trim()===nome),resto=S.convidados.filter(c=>!sel.includes(c));
-  const at=S.convidados.findIndex(c=>sel.includes(c));sel.forEach(c=>c.familia=nome);
-  resto.splice(Math.min(at,resto.length),0,...sel);S.convidados=resto;
-  SELC.clear();save();reSel();toast(nome+' · '+sel.length+' pessoa'+(sel.length>1?'s':''));return}
+  const n=juntarFamilia(new Set(SELC),nome);
+  SELC.clear();save();reSel();toast(nome+' · '+n+' pessoa'+(n>1?'s':''));return}
  if(e.target.id==='bulkunfam'){let n=0;S.convidados.forEach(c=>{if(SELC.has(c.id)&&c.familia){c.familia='';n++}});SELC.clear();save();reSel();toast(n+' fora da família');return}
  if(e.target.id==='bulkok'){const g=document.getElementById('bulkg').value;let n=0;
   S.convidados.forEach(c=>{if(SELC.has(c.id)){c.grupo=g;if(LADO_DO_GRUPO[g])c.lado=LADO_DO_GRUPO[g];n++}});

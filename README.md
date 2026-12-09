@@ -19,7 +19,7 @@ Este site usa o mesmo Supabase da lista da Rafa e do Dudu: o banco já está pro
 
 1. **Banco de dados**: no Supabase, abra **SQL Editor → New query**, cole todo o conteúdo de `supabase/schema.sql` e clique em **Run**.
 2. **Login**: no Supabase, vá em **Authentication → URL Configuration**:
-   - em **Site URL**, coloque `https://mariavictoria-devv.github.io/mariaeleo/painel/`;
+   - em **Site URL**, coloque `https://mariavictoria-devv.github.io/mariaeleo/painel/` (só se for um Supabase só deste site; no Supabase compartilhado com a Rafa, deixe o Site URL como está);
    - em **Redirect URLs**, adicione esse mesmo endereço.
 3. **Publicar o site**: no GitHub, abra o repositório e vá em **Settings → Pages**. Em **Source**, escolha **Deploy from a branch**, depois **main** e **/(root)**, e clique em **Save**. Em 1 ou 2 minutos o site fica no ar.
 4. **Puxar dados de links (Shopee etc.)**: no Supabase, vá em **Edge Functions → Deploy a new function → Via editor**. Dê o nome `link-preview`, apague o código de exemplo, cole o conteúdo de `supabase/functions/link-preview/index.ts` e clique em **Deploy**.
